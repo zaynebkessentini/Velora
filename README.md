@@ -1,6 +1,6 @@
-# Velora — stage 01
+# Velora — stage 02
 
-React/Vite entry point and project structure.
+Editorial header, landing page, and wardrobe navigation.
 
 ## Run frontend
 
