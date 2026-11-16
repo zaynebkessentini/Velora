@@ -1,6 +1,6 @@
-# Velora — stage 02
+# Velora — stage 03
 
-Editorial header, landing page, and wardrobe navigation.
+Six sample garments and reusable cards.
 
 ## Run frontend
 
