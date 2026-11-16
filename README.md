@@ -1,6 +1,6 @@
-# Velora — stage 03
+# Velora — stage 04
 
-Six sample garments and reusable cards.
+Category selection, search, and empty results.
 
 ## Run frontend
 
