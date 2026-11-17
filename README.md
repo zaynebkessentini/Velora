@@ -1,6 +1,6 @@
-# Velora — stage 04
+# Velora — stage 05
 
-Category selection, search, and empty results.
+Add form and localStorage persistence.
 
 ## Run frontend
 
