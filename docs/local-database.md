@@ -8,4 +8,4 @@ Install and start MongoDB Community Server separately. Compass is a graphical cl
 4. Start the API and verify /api/health returns status ok.
 5. Stop MongoDB and verify the health endpoint reports HTTP 503 after the driver detects the disconnect.
 
-At this stage the frontend still uses localStorage. The API establishes a database connection only; models, authenticated CRUD, and frontend synchronization come next. Atlas migration is milestone 30. Never commit real credentials or database exports containing personal information.
+At this stage the frontend still uses localStorage. The API establishes a database connection only; a User model now exists; account routes and wardrobe CRUD come next. Atlas migration is milestone 30. Never commit real credentials or database exports containing personal information.

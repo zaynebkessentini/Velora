@@ -1,6 +1,6 @@
-# Velora — stage 07
+# Velora — stage 08
 
-Mongoose connection and Compass setup; no CRUD yet.
+Define a validated User collection for account records.
 
 ## Run frontend
 
