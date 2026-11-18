@@ -1,6 +1,6 @@
-# Velora — stage 06
+# Velora — stage 07
 
-Backend environment, CORS, and health endpoint.
+Mongoose connection and Compass setup; no CRUD yet.
 
 ## Run frontend
 
@@ -25,5 +25,6 @@ npm run dev
 
 On Windows use `copy .env.example .env`. Open http://localhost:5000/api/health.
 
+Read `docs/local-database.md` before starting the backend. MongoDB must be running.
 
 This is an incremental starter version. Authentication, cloud storage, and AI are later milestones.
