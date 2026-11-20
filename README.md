@@ -1,6 +1,6 @@
-# Velora — stage 08
+# Velora — stage 09
 
-Define a validated User collection for account records.
+Add account registration with input checks and hashed passwords.
 
 ## Run frontend
 
