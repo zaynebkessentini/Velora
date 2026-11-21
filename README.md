@@ -1,6 +1,6 @@
-# Velora — stage 09
+# Velora — stage 10
 
-Add account registration with input checks and hashed passwords.
+Add login, short-lived signed sessions, and an account-check endpoint.
 
 ## Run frontend
 
@@ -27,4 +27,4 @@ On Windows use `copy .env.example .env`. Open http://localhost:5000/api/health.
 
 Read `docs/local-database.md` before starting the backend. MongoDB must be running.
 
-This is an incremental starter version. Authentication, cloud storage, and AI are later milestones.
+This is an incremental starter version. Cloud storage, wardrobe API persistence, and AI are later milestones.
