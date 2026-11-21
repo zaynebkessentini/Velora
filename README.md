@@ -1,6 +1,6 @@
-# Velora — stage 10
+# Velora — stage 11
 
-Add login, short-lived signed sessions, and an account-check endpoint.
+Build sign-in and registration forms with client-side validation.
 
 ## Run frontend
 
