@@ -1,6 +1,6 @@
-# Velora — stage 11
+# Velora — stage 12
 
-Build sign-in and registration forms with client-side validation.
+Connect account forms to the API and verify the active session.
 
 ## Run frontend
 
