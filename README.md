@@ -1,6 +1,6 @@
-# Velora — stage 12
+# Velora — stage 13
 
-Connect account forms to the API and verify the active session.
+Require a verified account before opening the wardrobe. The session token lasts only for the current browser tab and is checked with the API when the page reloads. Signing out clears it.
 
 ## Run frontend
 
