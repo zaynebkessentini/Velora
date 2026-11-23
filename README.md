@@ -1,6 +1,6 @@
-# Velora — stage 14
+# Velora — stage 15
 
-Define wardrobe records in MongoDB with an account owner and a unique item id per account. API routes for these records follow in later stages.
+Add authenticated wardrobe listing and creation. Each request uses the account from its verified session; a client cannot choose the record owner. The frontend will use these endpoints in a later stage.
 
 ## Run frontend
 
