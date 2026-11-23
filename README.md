@@ -1,6 +1,6 @@
-# Velora — stage 13
+# Velora — stage 14
 
-Require a verified account before opening the wardrobe. The session token lasts only for the current browser tab and is checked with the API when the page reloads. Signing out clears it.
+Define wardrobe records in MongoDB with an account owner and a unique item id per account. API routes for these records follow in later stages.
 
 ## Run frontend
 
