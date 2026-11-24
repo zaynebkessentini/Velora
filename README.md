@@ -1,6 +1,6 @@
-# Velora — stage 16
+# Velora — stage 17
 
-Add authenticated wardrobe detail, update and deletion endpoints. Each lookup includes the verified account, so users cannot read or change another account's items. The frontend will use these endpoints in a later stage.
+Connect the wardrobe screen to the authenticated API. Each account loads its own pieces, and new items appear only after the server confirms they were saved. Existing browser-only starter items remain separate for an explicit migration step.
 
 ## Run frontend
 
