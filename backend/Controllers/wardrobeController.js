@@ -33,3 +33,36 @@ exports.create = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.getOne = async (req, res, next) => {
+  try {
+    const row = await WardrobeItem.findOne({ owner: req.auth.id, itemId: req.params.itemId });
+    if (!row) return res.status(404).json({ message: 'Wardrobe item not found.' });
+    return res.json({ item: row.data });
+  } catch (error) { next(error); }
+};
+
+exports.update = async (req, res, next) => {
+  try {
+    const patch = req.body?.item;
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch) ||
+        (patch.id !== undefined && patch.id !== req.params.itemId))
+      return res.status(400).json({ message: 'Enter valid item changes without changing its id.' });
+
+    const row = await WardrobeItem.findOne({ owner: req.auth.id, itemId: req.params.itemId });
+    if (!row) return res.status(404).json({ message: 'Wardrobe item not found.' });
+    const item = cleanItem({ ...row.data, ...patch, id: row.itemId });
+    if (!item) return res.status(400).json({ message: 'Enter a valid name, category and colour.' });
+    row.data = item;
+    await row.save();
+    return res.json({ item: row.data });
+  } catch (error) { next(error); }
+};
+
+exports.remove = async (req, res, next) => {
+  try {
+    const row = await WardrobeItem.findOneAndDelete({ owner: req.auth.id, itemId: req.params.itemId });
+    if (!row) return res.status(404).json({ message: 'Wardrobe item not found.' });
+    return res.json({ deleted: true, id: row.itemId });
+  } catch (error) { next(error); }
+};

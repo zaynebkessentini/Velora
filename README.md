@@ -1,6 +1,6 @@
-# Velora — stage 15
+# Velora — stage 16
 
-Add authenticated wardrobe listing and creation. Each request uses the account from its verified session; a client cannot choose the record owner. The frontend will use these endpoints in a later stage.
+Add authenticated wardrobe detail, update and deletion endpoints. Each lookup includes the verified account, so users cannot read or change another account's items. The frontend will use these endpoints in a later stage.
 
 ## Run frontend
 
