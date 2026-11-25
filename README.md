@@ -1,6 +1,6 @@
-# Velora — stage 17
+# Velora — stage 18
 
-Connect the wardrobe screen to the authenticated API. Each account loads its own pieces, and new items appear only after the server confirms they were saved. Existing browser-only starter items remain separate for an explicit migration step.
+Offer an explicit import of old browser-only wardrobe pieces. The import checks existing account items, skips matching ids, and keeps the browser copy if an error interrupts the transfer.
 
 ## Run frontend
 

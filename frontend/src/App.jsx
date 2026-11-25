@@ -8,6 +8,10 @@ import AuthPage from './components/AuthPage.jsx';
 import * as authService from './services/authService.js';
 import * as wardrobeService from './services/wardrobeService.js';
 const sessionKey = 'velora-session-token';
+const legacyKey = 'velora-starter-items';
+function readLegacyItems(){
+ try {const value=JSON.parse(localStorage.getItem(legacyKey));return Array.isArray(value)&&value.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.category==='string'&&typeof x.color==='string')?value:[]} catch {return []}
+}
 function readToken(){try{return sessionStorage.getItem(sessionKey)||''}catch{return ''}}
 function saveToken(token){try{if(token)sessionStorage.setItem(sessionKey,token);else sessionStorage.removeItem(sessionKey)}catch{/* Keep the in-memory session. */}}
 export default function App(){
@@ -28,6 +32,7 @@ useEffect(()=>{
  return()=>{cancelled=true};
 },[token]);
 const [items,setItems]=useState([]); const [warning,setWarning]=useState(''); const [loadingItems,setLoadingItems]=useState(false);
+const [legacyItems,setLegacyItems]=useState(readLegacyItems); const [importing,setImporting]=useState(false);
 useEffect(()=>{
  if(!user||!token){setItems([]);return}
  let cancelled=false;setLoadingItems(true);setWarning('');
@@ -38,11 +43,27 @@ async function addItem(item){
  const saved=await wardrobeService.create(token,{...item,id:crypto.randomUUID()});
  setItems(old=>[...old,saved.item]);setWarning('');
 }
+async function importBrowserItems(){
+ setImporting(true);setWarning('');
+ try {
+  const remote=await wardrobeService.list(token);
+  const known=new Set((remote.items||[]).map(item=>item.id));
+  for(const item of legacyItems){
+   if(known.has(item.id))continue;
+   await wardrobeService.create(token,item);
+   known.add(item.id);
+  }
+  const refreshed=await wardrobeService.list(token);
+  setItems(refreshed.items||[]);
+  localStorage.removeItem(legacyKey);setLegacyItems([]);
+ }catch(error){setWarning(`Import stopped: ${error.message}. Your browser copy is still available; you can retry.`)}
+ finally{setImporting(false)}
+}
 const [query,setQuery]=useState('');const [category,setCategory]=useState('All');const shown=items.filter(x=>(category==='All'||x.category===category)&&x.name.toLowerCase().includes(query.trim().toLowerCase()));
 let content;
 if(page==='Discover') content=<Hero onExplore={()=>setPage('Wardrobe')}/>;
 else if(checkingSession) content=<p role="status">Checking your session…</p>;
 else if(page==='Account') content=<AuthPage user={user} onLogout={handleLogout} onSubmit={handleAuth}/>;
 else if(!user) content=<><p className="notice">Sign in to open your wardrobe.</p><AuthPage user={null} onLogout={handleLogout} onSubmit={handleAuth}/></>;
-else content=<section><h1>My wardrobe</h1><div className="tools"><label>Search pieces<input value={query} onChange={e=>setQuery(e.target.value)} /></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Tops','Bottoms','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label></div><AddWardrobeItem onAdd={addItem}/>{warning&&<p role="alert">{warning}</p>}<p className="notice">Saved to your account.</p>{loadingItems?<p role="status">Loading your wardrobe…</p>:<><p>{shown.length} pieces</p><div className="grid">{shown.map(item=><ProductCard key={item.id} item={item}/>)}</div>{shown.length===0&&<p>No pieces match. Try another search or category.</p>}</>}</section>;
+else content=<section><h1>My wardrobe</h1><div className="tools"><label>Search pieces<input value={query} onChange={e=>setQuery(e.target.value)} /></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Tops','Bottoms','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label></div><AddWardrobeItem onAdd={addItem}/>{legacyItems.length>0&&<div className="notice"><p>{legacyItems.length} pieces remain in this browser from the starter wardrobe. Import them into your account only if you want to keep them.</p><button type="button" onClick={importBrowserItems} disabled={importing||loadingItems}>{importing?'Importing…':'Import browser pieces'}</button></div>}{warning&&<p role="alert">{warning}</p>}<p className="notice">Saved to your account.</p>{loadingItems?<p role="status">Loading your wardrobe…</p>:<><p>{shown.length} pieces</p><div className="grid">{shown.map(item=><ProductCard key={item.id} item={item}/>)}</div>{shown.length===0&&<p>No pieces match. Try another search or category.</p>}</>}</section>;
 return <><TopBar page={page} onNavigate={setPage}/><main>{content}</main></>}
