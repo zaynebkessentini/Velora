@@ -1,6 +1,6 @@
-# Velora — stage 18
+# Velora — stage 19
 
-Offer an explicit import of old browser-only wardrobe pieces. The import checks existing account items, skips matching ids, and keeps the browser copy if an error interrupts the transfer.
+Open an item detail view from each wardrobe card. Details come from the signed-in account's loaded wardrobe and are hidden again when the account signs out.
 
 ## Run frontend
 

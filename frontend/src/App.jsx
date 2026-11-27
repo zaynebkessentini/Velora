@@ -16,6 +16,7 @@ function readToken(){try{return sessionStorage.getItem(sessionKey)||''}catch{ret
 function saveToken(token){try{if(token)sessionStorage.setItem(sessionKey,token);else sessionStorage.removeItem(sessionKey)}catch{/* Keep the in-memory session. */}}
 export default function App(){
 const [page,setPage]=useState('Discover');
+const [selectedItemId,setSelectedItemId]=useState('');
 const [user,setUser]=useState(null);
 const [token,setToken]=useState(readToken);
 const [checkingSession,setCheckingSession]=useState(Boolean(readToken()));
@@ -24,7 +25,7 @@ async function handleAuth(mode, details){
  const signedIn=await authService.login({email:details.email,password:details.password});
  saveToken(signedIn.token);setUser(signedIn.user);setToken(signedIn.token);
 }
-function handleLogout(){saveToken('');setToken('');setUser(null);setItems([]);setCheckingSession(false);setPage('Discover')}
+function handleLogout(){saveToken('');setToken('');setUser(null);setItems([]);setSelectedItemId('');setCheckingSession(false);setPage('Discover')}
 useEffect(()=>{
  if(!token){setCheckingSession(false);return}
  let cancelled=false;setCheckingSession(true);
@@ -60,10 +61,12 @@ async function importBrowserItems(){
  finally{setImporting(false)}
 }
 const [query,setQuery]=useState('');const [category,setCategory]=useState('All');const shown=items.filter(x=>(category==='All'||x.category===category)&&x.name.toLowerCase().includes(query.trim().toLowerCase()));
+const selectedItem=items.find(item=>item.id===selectedItemId);
 let content;
 if(page==='Discover') content=<Hero onExplore={()=>setPage('Wardrobe')}/>;
 else if(checkingSession) content=<p role="status">Checking your session…</p>;
 else if(page==='Account') content=<AuthPage user={user} onLogout={handleLogout} onSubmit={handleAuth}/>;
 else if(!user) content=<><p className="notice">Sign in to open your wardrobe.</p><AuthPage user={null} onLogout={handleLogout} onSubmit={handleAuth}/></>;
-else content=<section><h1>My wardrobe</h1><div className="tools"><label>Search pieces<input value={query} onChange={e=>setQuery(e.target.value)} /></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Tops','Bottoms','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label></div><AddWardrobeItem onAdd={addItem}/>{legacyItems.length>0&&<div className="notice"><p>{legacyItems.length} pieces remain in this browser from the starter wardrobe. Import them into your account only if you want to keep them.</p><button type="button" onClick={importBrowserItems} disabled={importing||loadingItems}>{importing?'Importing…':'Import browser pieces'}</button></div>}{warning&&<p role="alert">{warning}</p>}<p className="notice">Saved to your account.</p>{loadingItems?<p role="status">Loading your wardrobe…</p>:<><p>{shown.length} pieces</p><div className="grid">{shown.map(item=><ProductCard key={item.id} item={item}/>)}</div>{shown.length===0&&<p>No pieces match. Try another search or category.</p>}</>}</section>;
-return <><TopBar page={page} onNavigate={setPage}/><main>{content}</main></>}
+else if(selectedItemId) content=<section><button type="button" onClick={()=>setSelectedItemId('')}>← Back to wardrobe</button>{selectedItem?<><h1>{selectedItem.name}</h1><div className="swatch detail-swatch" style={{backgroundColor:selectedItem.color}} aria-label={`${selectedItem.name} colour swatch`}/><p>Category: {selectedItem.category}</p><p>Colour: {selectedItem.color}</p></>:<><h1>Item not found</h1><p>This piece may have been removed from your wardrobe.</p></>}</section>;
+else content=<section><h1>My wardrobe</h1><div className="tools"><label>Search pieces<input value={query} onChange={e=>setQuery(e.target.value)} /></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Tops','Bottoms','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label></div><AddWardrobeItem onAdd={addItem}/>{legacyItems.length>0&&<div className="notice"><p>{legacyItems.length} pieces remain in this browser from the starter wardrobe. Import them into your account only if you want to keep them.</p><button type="button" onClick={importBrowserItems} disabled={importing||loadingItems}>{importing?'Importing…':'Import browser pieces'}</button></div>}{warning&&<p role="alert">{warning}</p>}<p className="notice">Saved to your account.</p>{loadingItems?<p role="status">Loading your wardrobe…</p>:<><p>{shown.length} pieces</p><div className="grid">{shown.map(item=><ProductCard key={item.id} item={item} onOpen={()=>setSelectedItemId(item.id)}/>)}</div>{shown.length===0&&<p>No pieces match. Try another search or category.</p>}</>}</section>;
+return <><TopBar page={page} onNavigate={next=>{setSelectedItemId('');setPage(next)}}/><main>{content}</main></>}
