@@ -1,6 +1,6 @@
-# Velora — stage 19
+# Velora — stage 20
 
-Open an item detail view from each wardrobe card. Details come from the signed-in account's loaded wardrobe and are hidden again when the account signs out.
+Validate wardrobe item names, categories, colours and optional image URLs before storage. Only HTTPS images or local product paths can be used; cards fall back to a colour swatch when no image is supplied.
 
 ## Run frontend
 
