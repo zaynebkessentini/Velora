@@ -18,10 +18,12 @@ function cleanItem(value) {
   const id = typeof value.id === 'string' ? value.id.trim() : '';
   const name = typeof value.name === 'string' ? value.name.trim() : '';
   const imageUrl = cleanImageUrl(value.imageUrl);
+  const favorite = value.favorite === undefined ? false : value.favorite;
   if (!id || id.length > 100 || !name || name.length > 100 ||
       !categories.has(value.category) ||
-      typeof value.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value.color) || imageUrl === null) return null;
-  return { id, name, category: value.category, color: value.color, imageUrl };
+      typeof value.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value.color) || imageUrl === null ||
+      typeof favorite !== 'boolean') return null;
+  return { id, name, category: value.category, color: value.color, imageUrl, favorite };
 }
 
 exports.list = async (req, res, next) => {

@@ -1,6 +1,6 @@
-# Velora — stage 20
+# Velora — stage 21
 
-Validate wardrobe item names, categories, colours and optional image URLs before storage. Only HTTPS images or local product paths can be used; cards fall back to a colour swatch when no image is supplied.
+Save favorites with each account's wardrobe records. The favorite button updates the authenticated API before the interface changes.
 
 ## Run frontend
 
