@@ -1,6 +1,6 @@
-# Velora — stage 21
+# Velora — stage 22
 
-Save favorites with each account's wardrobe records. The favorite button updates the authenticated API before the interface changes.
+Build the first outfit combinations from a user's own tops, bottoms, shoes and optional outerwear. The studio explains when there are too few pieces to make a complete look.
 
 ## Run frontend
 

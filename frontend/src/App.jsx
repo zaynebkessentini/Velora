@@ -5,6 +5,7 @@ import { initialItems } from './data/items.js';
 import ProductCard from './components/ProductCard.jsx';
 import AddWardrobeItem from './components/AddWardrobeItem.jsx';
 import AuthPage from './components/AuthPage.jsx';
+import OutfitStudio from './components/OutfitStudio.jsx';
 import * as authService from './services/authService.js';
 import * as wardrobeService from './services/wardrobeService.js';
 const sessionKey = 'velora-session-token';
@@ -71,6 +72,7 @@ if(page==='Discover') content=<Hero onExplore={()=>setPage('Wardrobe')}/>;
 else if(checkingSession) content=<p role="status">Checking your session…</p>;
 else if(page==='Account') content=<AuthPage user={user} onLogout={handleLogout} onSubmit={handleAuth}/>;
 else if(!user) content=<><p className="notice">Sign in to open your wardrobe.</p><AuthPage user={null} onLogout={handleLogout} onSubmit={handleAuth}/></>;
+else if(page==='Outfits') content=<OutfitStudio items={items}/>;
 else if(selectedItemId) content=<section><button type="button" onClick={()=>setSelectedItemId('')}>← Back to wardrobe</button>{warning&&<p role="alert">{warning}</p>}{selectedItem?<><h1>{selectedItem.name}</h1>{selectedItem.imageUrl?<img className="item-photo" src={selectedItem.imageUrl} alt={selectedItem.name}/>:<div className="swatch detail-swatch" style={{backgroundColor:selectedItem.color}} aria-label={`${selectedItem.name} colour swatch`}/>}<p>Category: {selectedItem.category}</p><p>Colour: {selectedItem.color}</p><button type="button" onClick={()=>toggleFavorite(selectedItem)} aria-pressed={Boolean(selectedItem.favorite)}>{selectedItem.favorite?'♥ Saved to favorites':'♡ Add to favorites'}</button></>:<><h1>Item not found</h1><p>This piece may have been removed from your wardrobe.</p></>}</section>;
 else content=<section><h1>My wardrobe</h1><div className="tools"><label>Search pieces<input value={query} onChange={e=>setQuery(e.target.value)} /></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Tops','Bottoms','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label></div><AddWardrobeItem onAdd={addItem}/>{legacyItems.length>0&&<div className="notice"><p>{legacyItems.length} pieces remain in this browser from the starter wardrobe. Import them into your account only if you want to keep them.</p><button type="button" onClick={importBrowserItems} disabled={importing||loadingItems}>{importing?'Importing…':'Import browser pieces'}</button></div>}{warning&&<p role="alert">{warning}</p>}<p className="notice">Saved to your account.</p>{loadingItems?<p role="status">Loading your wardrobe…</p>:<><p>{shown.length} pieces · {items.filter(item=>item.favorite).length} favorites</p><div className="grid">{shown.map(item=><ProductCard key={item.id} item={item} onOpen={()=>setSelectedItemId(item.id)} onToggleFavorite={()=>toggleFavorite(item)}/>)}</div>{shown.length===0&&<p>No pieces match. Try another search or category.</p>}</>}</section>;
 return <><TopBar page={page} onNavigate={next=>{setSelectedItemId('');setPage(next)}}/><main>{content}</main></>}
