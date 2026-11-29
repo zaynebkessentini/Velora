@@ -1,6 +1,6 @@
-# Velora — stage 23
+# Velora — stage 24
 
-Lock starting pieces in the outfit studio and save a look to the signed-in account. The API checks that every saved piece belongs to that account.
+Record when a saved look was worn. The diary belongs to the signed-in account, rejects other accounts' looks, and avoids duplicate entries for the same day.
 
 ## Run frontend
 

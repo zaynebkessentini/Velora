@@ -9,6 +9,7 @@ import OutfitStudio from './components/OutfitStudio.jsx';
 import * as authService from './services/authService.js';
 import * as wardrobeService from './services/wardrobeService.js';
 import * as outfitApi from './services/outfitApi.js';
+import * as wearApi from './services/wearApi.js';
 const sessionKey = 'velora-session-token';
 const legacyKey = 'velora-starter-items';
 function readLegacyItems(){
@@ -27,7 +28,7 @@ async function handleAuth(mode, details){
  const signedIn=await authService.login({email:details.email,password:details.password});
  saveToken(signedIn.token);setUser(signedIn.user);setToken(signedIn.token);
 }
-function handleLogout(){saveToken('');setToken('');setUser(null);setItems([]);setSavedOutfits([]);setSelectedItemId('');setCheckingSession(false);setPage('Discover')}
+function handleLogout(){saveToken('');setToken('');setUser(null);setItems([]);setSavedOutfits([]);setWearEntries([]);setSelectedItemId('');setCheckingSession(false);setPage('Discover')}
 useEffect(()=>{
  if(!token){setCheckingSession(false);return}
  let cancelled=false;setCheckingSession(true);
@@ -36,6 +37,7 @@ useEffect(()=>{
 },[token]);
 const [items,setItems]=useState([]); const [warning,setWarning]=useState(''); const [loadingItems,setLoadingItems]=useState(false);
 const [savedOutfits,setSavedOutfits]=useState([]);
+const [wearEntries,setWearEntries]=useState([]);
 const [legacyItems,setLegacyItems]=useState(readLegacyItems); const [importing,setImporting]=useState(false);
 useEffect(()=>{
  if(!user||!token){setItems([]);return}
@@ -50,6 +52,13 @@ useEffect(()=>{
  return()=>{cancelled=true};
 },[user?.id,token]);
 async function saveOutfit(name,itemIds){const {outfit}=await outfitApi.create(token,name,itemIds);setSavedOutfits(old=>[outfit,...old])}
+useEffect(()=>{
+ if(!user||!token){setWearEntries([]);return}
+ let cancelled=false;
+ wearApi.list(token).then(({entries})=>{if(!cancelled)setWearEntries(entries||[])}).catch(error=>{if(!cancelled)setWarning(`Could not load wear diary: ${error.message}`)});
+ return()=>{cancelled=true};
+},[user?.id,token]);
+async function markWorn(outfitId){const now=new Date();const wornOn=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;const {entry}=await wearApi.record(token,outfitId,wornOn);setWearEntries(old=>[entry,...old])}
 async function addItem(item){
  const saved=await wardrobeService.create(token,{...item,id:crypto.randomUUID()});
  setItems(old=>[...old,saved.item]);setWarning('');
@@ -81,7 +90,7 @@ if(page==='Discover') content=<Hero onExplore={()=>setPage('Wardrobe')}/>;
 else if(checkingSession) content=<p role="status">Checking your session…</p>;
 else if(page==='Account') content=<AuthPage user={user} onLogout={handleLogout} onSubmit={handleAuth}/>;
 else if(!user) content=<><p className="notice">Sign in to open your wardrobe.</p><AuthPage user={null} onLogout={handleLogout} onSubmit={handleAuth}/></>;
-else if(page==='Outfits') content=<OutfitStudio items={items} saved={savedOutfits} onSave={saveOutfit}/>;
+else if(page==='Outfits') content=<OutfitStudio items={items} saved={savedOutfits} wearEntries={wearEntries} onSave={saveOutfit} onMarkWorn={markWorn}/>;
 else if(selectedItemId) content=<section><button type="button" onClick={()=>setSelectedItemId('')}>← Back to wardrobe</button>{warning&&<p role="alert">{warning}</p>}{selectedItem?<><h1>{selectedItem.name}</h1>{selectedItem.imageUrl?<img className="item-photo" src={selectedItem.imageUrl} alt={selectedItem.name}/>:<div className="swatch detail-swatch" style={{backgroundColor:selectedItem.color}} aria-label={`${selectedItem.name} colour swatch`}/>}<p>Category: {selectedItem.category}</p><p>Colour: {selectedItem.color}</p><button type="button" onClick={()=>toggleFavorite(selectedItem)} aria-pressed={Boolean(selectedItem.favorite)}>{selectedItem.favorite?'♥ Saved to favorites':'♡ Add to favorites'}</button></>:<><h1>Item not found</h1><p>This piece may have been removed from your wardrobe.</p></>}</section>;
 else content=<section><h1>My wardrobe</h1><div className="tools"><label>Search pieces<input value={query} onChange={e=>setQuery(e.target.value)} /></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Tops','Bottoms','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label></div><AddWardrobeItem onAdd={addItem}/>{legacyItems.length>0&&<div className="notice"><p>{legacyItems.length} pieces remain in this browser from the starter wardrobe. Import them into your account only if you want to keep them.</p><button type="button" onClick={importBrowserItems} disabled={importing||loadingItems}>{importing?'Importing…':'Import browser pieces'}</button></div>}{warning&&<p role="alert">{warning}</p>}<p className="notice">Saved to your account.</p>{loadingItems?<p role="status">Loading your wardrobe…</p>:<><p>{shown.length} pieces · {items.filter(item=>item.favorite).length} favorites</p><div className="grid">{shown.map(item=><ProductCard key={item.id} item={item} onOpen={()=>setSelectedItemId(item.id)} onToggleFavorite={()=>toggleFavorite(item)}/>)}</div>{shown.length===0&&<p>No pieces match. Try another search or category.</p>}</>}</section>;
 return <><TopBar page={page} onNavigate={next=>{setSelectedItemId('');setPage(next)}}/><main>{content}</main></>}
