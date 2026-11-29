@@ -1,6 +1,6 @@
-# Velora — stage 22
+# Velora — stage 23
 
-Build the first outfit combinations from a user's own tops, bottoms, shoes and optional outerwear. The studio explains when there are too few pieces to make a complete look.
+Lock starting pieces in the outfit studio and save a look to the signed-in account. The API checks that every saved piece belongs to that account.
 
 ## Run frontend
 

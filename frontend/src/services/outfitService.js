@@ -1,7 +1,8 @@
-export function makeOutfits(items) {
-  const tops = items.filter(item => item.category === 'Tops');
-  const bottoms = items.filter(item => item.category === 'Bottoms');
-  const shoes = items.filter(item => item.category === 'Shoes');
+export function makeOutfits(items, locked = {}) {
+  const choose = category => items.filter(item => item.category === category && (!locked[category] || locked[category] === item.id));
+  const tops = choose('Tops');
+  const bottoms = choose('Bottoms');
+  const shoes = choose('Shoes');
   const outerwear = items.filter(item => item.category === 'Outerwear');
   if (!tops.length || !bottoms.length || !shoes.length) return [];
   const looks = [];
