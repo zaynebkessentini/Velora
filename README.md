@@ -1,6 +1,6 @@
-# Velora — stage 25
+# Velora — stage 26
 
-Plan a saved look for a date. Each account has one planned look per day and can replace or remove it. The API verifies that the look belongs to that account.
+The Insights view summarizes wardrobe categories, favourite pieces, common colours, saved looks and recorded wears from the signed-in account's loaded data.
 
 ## Run frontend
 
