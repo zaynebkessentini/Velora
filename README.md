@@ -1,6 +1,6 @@
-# Velora — stage 26
+# Velora — stage 27
 
-The Insights view summarizes wardrobe categories, favourite pieces, common colours, saved looks and recorded wears from the signed-in account's loaded data.
+The wardrobe can be searched, filtered by category or favorites, and sorted by name, category or newest item. The Insights view summarizes owned data.
 
 ## Run frontend
 
