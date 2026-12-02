@@ -1,6 +1,6 @@
-# Velora — stage 28
+# Velora — stage 29
 
-Shopping gaps are saved to the signed-in account. Users can add pieces they want to find and remove them after shopping; the API scopes every list and delete to the account owner.
+Brand partners can create a partner account and submit product details for review. Submissions remain private and pending until an admin reviews them; the API checks the account's current role before allowing submissions.
 
 ## Run frontend
 
