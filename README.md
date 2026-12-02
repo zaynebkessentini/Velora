@@ -1,6 +1,6 @@
-# Velora — stage 27
+# Velora — stage 28
 
-The wardrobe can be searched, filtered by category or favorites, and sorted by name, category or newest item. The Insights view summarizes owned data.
+Shopping gaps are saved to the signed-in account. Users can add pieces they want to find and remove them after shopping; the API scopes every list and delete to the account owner.
 
 ## Run frontend
 

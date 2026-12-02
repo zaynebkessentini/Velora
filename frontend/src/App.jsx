@@ -7,11 +7,13 @@ import AddWardrobeItem from './components/AddWardrobeItem.jsx';
 import AuthPage from './components/AuthPage.jsx';
 import OutfitStudio from './components/OutfitStudio.jsx';
 import WardrobeInsights from './components/WardrobeInsights.jsx';
+import ShoppingGaps from './components/ShoppingGaps.jsx';
 import * as authService from './services/authService.js';
 import * as wardrobeService from './services/wardrobeService.js';
 import * as outfitApi from './services/outfitApi.js';
 import * as wearApi from './services/wearApi.js';
 import * as plannerApi from './services/plannerApi.js';
+import * as gapApi from './services/gapApi.js';
 import { organizeWardrobe } from './services/organizeWardrobe.js';
 const sessionKey = 'velora-session-token';
 const legacyKey = 'velora-starter-items';
@@ -31,7 +33,7 @@ async function handleAuth(mode, details){
  const signedIn=await authService.login({email:details.email,password:details.password});
  saveToken(signedIn.token);setUser(signedIn.user);setToken(signedIn.token);
 }
-function handleLogout(){saveToken('');setToken('');setUser(null);setItems([]);setSavedOutfits([]);setWearEntries([]);setPlans([]);setSelectedItemId('');setCheckingSession(false);setPage('Discover')}
+function handleLogout(){saveToken('');setToken('');setUser(null);setItems([]);setSavedOutfits([]);setWearEntries([]);setPlans([]);setGaps([]);setSelectedItemId('');setCheckingSession(false);setPage('Discover')}
 useEffect(()=>{
  if(!token){setCheckingSession(false);return}
  let cancelled=false;setCheckingSession(true);
@@ -42,6 +44,7 @@ const [items,setItems]=useState([]); const [warning,setWarning]=useState(''); co
 const [savedOutfits,setSavedOutfits]=useState([]);
 const [wearEntries,setWearEntries]=useState([]);
 const [plans,setPlans]=useState([]);
+const [gaps,setGaps]=useState([]);
 const [legacyItems,setLegacyItems]=useState(readLegacyItems); const [importing,setImporting]=useState(false);
 useEffect(()=>{
  if(!user||!token){setItems([]);return}
@@ -71,6 +74,14 @@ useEffect(()=>{
 },[user?.id,token]);
 async function planOutfit(outfitId,plannedFor){const {plan}=await plannerApi.save(token,outfitId,plannedFor);setPlans(old=>[...old.filter(row=>row.plannedFor!==plannedFor),plan].sort((a,b)=>a.plannedFor.localeCompare(b.plannedFor)))}
 async function removePlan(day){await plannerApi.remove(token,day);setPlans(old=>old.filter(row=>row.plannedFor!==day))}
+useEffect(()=>{
+ if(!user||!token){setGaps([]);return}
+ let cancelled=false;
+ gapApi.list(token).then(({gaps:remote})=>{if(!cancelled)setGaps(remote||[])}).catch(error=>{if(!cancelled)setWarning(`Could not load shopping list: ${error.message}`)});
+ return()=>{cancelled=true};
+},[user?.id,token]);
+async function addGap(name,category){const {gap}=await gapApi.create(token,name,category);setGaps(old=>[gap,...old])}
+async function removeGap(id){await gapApi.remove(token,id);setGaps(old=>old.filter(gap=>gap._id!==id))}
 async function addItem(item){
  const saved=await wardrobeService.create(token,{...item,id:crypto.randomUUID()});
  setItems(old=>[...old,saved.item]);setWarning('');
@@ -104,6 +115,7 @@ else if(page==='Account') content=<AuthPage user={user} onLogout={handleLogout} 
 else if(!user) content=<><p className="notice">Sign in to open your wardrobe.</p><AuthPage user={null} onLogout={handleLogout} onSubmit={handleAuth}/></>;
 else if(page==='Outfits') content=<OutfitStudio items={items} saved={savedOutfits} wearEntries={wearEntries} plans={plans} onSave={saveOutfit} onMarkWorn={markWorn} onPlan={planOutfit} onRemovePlan={removePlan}/>;
 else if(page==='Insights') content=<WardrobeInsights items={items} outfits={savedOutfits} wears={wearEntries}/>;
+else if(page==='Shopping') content=<ShoppingGaps gaps={gaps} onAdd={addGap} onRemove={removeGap}/>;
 else if(selectedItemId) content=<section><button type="button" onClick={()=>setSelectedItemId('')}>← Back to wardrobe</button>{warning&&<p role="alert">{warning}</p>}{selectedItem?<><h1>{selectedItem.name}</h1>{selectedItem.imageUrl?<img className="item-photo" src={selectedItem.imageUrl} alt={selectedItem.name}/>:<div className="swatch detail-swatch" style={{backgroundColor:selectedItem.color}} aria-label={`${selectedItem.name} colour swatch`}/>}<p>Category: {selectedItem.category}</p><p>Colour: {selectedItem.color}</p><button type="button" onClick={()=>toggleFavorite(selectedItem)} aria-pressed={Boolean(selectedItem.favorite)}>{selectedItem.favorite?'♥ Saved to favorites':'♡ Add to favorites'}</button></>:<><h1>Item not found</h1><p>This piece may have been removed from your wardrobe.</p></>}</section>;
 else content=<section><h1>My wardrobe</h1><div className="tools"><label>Search pieces<input value={query} onChange={e=>setQuery(e.target.value)} /></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{['All','Tops','Bottoms','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label><label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)}><option value="name">Name</option><option value="category">Category</option><option value="newest">Newest</option></select></label><label><span>Favorites</span><input type="checkbox" checked={favoritesOnly} onChange={e=>setFavoritesOnly(e.target.checked)}/> Only favorites</label></div><AddWardrobeItem onAdd={addItem}/>{legacyItems.length>0&&<div className="notice"><p>{legacyItems.length} pieces remain in this browser from the starter wardrobe. Import them into your account only if you want to keep them.</p><button type="button" onClick={importBrowserItems} disabled={importing||loadingItems}>{importing?'Importing…':'Import browser pieces'}</button></div>}{warning&&<p role="alert">{warning}</p>}<p className="notice">Saved to your account.</p>{loadingItems?<p role="status">Loading your wardrobe…</p>:<><p>{shown.length} pieces · {items.filter(item=>item.favorite).length} favorites</p><div className="grid">{shown.map(item=><ProductCard key={item.id} item={item} onOpen={()=>setSelectedItemId(item.id)} onToggleFavorite={()=>toggleFavorite(item)}/>)}</div>{shown.length===0&&<p>No pieces match. Try another search or category.</p>}</>}</section>;
 return <><TopBar page={page} onNavigate={next=>{setSelectedItemId('');setPage(next)}}/><main>{content}</main></>}
