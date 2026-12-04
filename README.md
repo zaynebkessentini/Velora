@@ -1,6 +1,6 @@
-# Velora — stage 29
+# Velora — stage 30
 
-Brand partners can create a partner account and submit product details for review. Submissions remain private and pending until an admin reviews them; the API checks the account's current role before allowing submissions.
+Admins can approve or reject pending partner submissions. Only approved products appear in the public partner shop. Admin accounts cannot be created through public signup; an operator must assign that role to a trusted account in the database.
 
 ## Run frontend
 

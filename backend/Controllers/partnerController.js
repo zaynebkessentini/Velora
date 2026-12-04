@@ -21,3 +21,28 @@ exports.submit = async (req, res, next) => {
     res.status(201).json({ product });
   } catch (error) { next(error); }
 };
+
+exports.shop = async (_req, res, next) => {
+  try { res.json({ products: await PartnerProduct.find({ status: 'approved' }).sort({ reviewedAt: -1 }).limit(100) }); }
+  catch (error) { next(error); }
+};
+
+exports.adminList = async (_req, res, next) => {
+  try { res.json({ products: await PartnerProduct.find().sort({ createdAt: -1 }).limit(100) }); }
+  catch (error) { next(error); }
+};
+
+exports.review = async (req, res, next) => {
+  try {
+    if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.status(400).json({ message: 'Invalid product.' });
+    if (!['approved', 'rejected'].includes(req.body?.status))
+      return res.status(400).json({ message: 'Choose approve or reject.' });
+    const product = await PartnerProduct.findOneAndUpdate(
+      { _id: req.params.id, status: 'pending' },
+      { $set: { status: req.body.status, reviewedAt: new Date() } },
+      { new: true, runValidators: true }
+    );
+    if (!product) return res.status(404).json({ message: 'Pending product not found.' });
+    res.json({ product });
+  } catch (error) { next(error); }
+};
