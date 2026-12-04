@@ -1,6 +1,6 @@
-# Velora — stage 30
+# Velora — stage 31
 
-Admins can approve or reject pending partner submissions. Only approved products appear in the public partner shop. Admin accounts cannot be created through public signup; an operator must assign that role to a trusted account in the database.
+The API supports explicit local or MongoDB Atlas configuration through environment variables. It checks the connection mode and database name before startup and avoids printing connection credentials on failure. A live Atlas connection has not been verified.
 
 ## Run frontend
 
@@ -25,6 +25,6 @@ npm run dev
 
 On Windows use `copy .env.example .env`. Open http://localhost:5000/api/health.
 
-Read `docs/local-database.md` before starting the backend. MongoDB must be running.
+Read `docs/local-database.md` or `docs/atlas-setup.md` before starting the backend.
 
-This is an incremental version. The wardrobe uses the account API and a MongoDB database. Atlas deployment and AI are later milestones.
+This is an incremental version. The wardrobe uses the account API and a MongoDB database. AI is a later milestone.
