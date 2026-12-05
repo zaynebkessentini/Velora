@@ -1,6 +1,6 @@
-# Velora — stage 32
+# Velora — stage 33
 
-An optional sample-data import validates a six-item fictional wardrobe before connecting to MongoDB. It runs as a dry run by default and inserts only missing IDs when explicitly run with `--apply`. No live migration has been performed.
+Protected routes now verify that the account still exists and use its current database role. Partner and admin permissions are checked from that role, not from a stale token claim. Authorization tests cover valid, invalid and deleted-account sessions. No live Atlas access has been tested.
 
 ## Run frontend
 
