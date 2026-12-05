@@ -1,6 +1,6 @@
-# Velora — stage 31
+# Velora — stage 32
 
-The API supports explicit local or MongoDB Atlas configuration through environment variables. It checks the connection mode and database name before startup and avoids printing connection credentials on failure. A live Atlas connection has not been verified.
+An optional sample-data import validates a six-item fictional wardrobe before connecting to MongoDB. It runs as a dry run by default and inserts only missing IDs when explicitly run with `--apply`. No live migration has been performed.
 
 ## Run frontend
 

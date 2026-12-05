@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "import:sample": "node scripts/importSampleWardrobe.js"
   },
   "dependencies": {
     "express": "^4.21.2",
