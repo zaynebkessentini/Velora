@@ -1,12 +1,11 @@
 const { resolveAIConfig } = require('./aiConfig');
 const local = require('./localOutfitProvider');
+const xai = require('./xaiOutfitProvider');
 
 async function generateOutfits(input, env = process.env) {
   const config = resolveAIConfig(env);
   if (config.provider === 'local') return local.generate(input);
-  const error = new Error('Remote AI provider is not enabled in this stage');
-  error.status = 503;
-  throw error;
+  return xai.generate(input, config);
 }
 
 module.exports = { generateOutfits };

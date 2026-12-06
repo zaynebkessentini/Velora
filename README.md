@@ -1,6 +1,6 @@
-# Velora — stage 34
+# Velora — stage 35
 
-The outfit AI service now has a provider configuration and a deterministic local provider that combines owned tops, bottoms and shoes. It is testable without credentials or a network connection. The remote provider and API endpoint are later steps; no live AI request has been made.
+The xAI provider can request outfit suggestions through the Responses API when `AI_PROVIDER=xai` and a real key are configured locally. A mocked request test checks the payload and response parsing. No live AI request has been made yet.
 
 ## Run frontend
 

@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { resolveAIConfig } = require('../Services/aiConfig');
 const { generateOutfits } = require('../Services/outfitAI');
+const xai = require('../Services/xaiOutfitProvider');
 
 test('local provider combines owned top, bottom and shoes', async () => {
   const result = await generateOutfits({ items: [
@@ -21,4 +22,19 @@ test('provider configuration rejects invalid and missing settings', () => {
   assert.throws(() => resolveAIConfig({ AI_PROVIDER: 'unknown' }));
   assert.throws(() => resolveAIConfig({ AI_PROVIDER: 'xai' }));
   assert.throws(() => resolveAIConfig({ AI_TIMEOUT_MS: '0' }));
+});
+
+test('remote provider sends owned IDs and parses the response without a live API call', async () => {
+  let request;
+  const result = await xai.generate({ items: [
+    { id: 'top', name: 'Tee', category: 'Tops', color: '#ffffff' },
+    { id: 'bottom', name: 'Jeans', category: 'Bottoms', color: '#0000ff' },
+    { id: 'shoe', name: 'Sneakers', category: 'Shoes', color: '#eeeeee' }
+  ] }, { apiKey: 'test-key', model: 'latest', timeoutMs: 1000 }, async (url, options) => {
+    request = { url, options };
+    return { ok: true, json: async () => ({ output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: JSON.stringify({ outfits: [{ itemIds: ['top', 'bottom', 'shoe'], reason: 'A simple look' }] }) }] }] }) };
+  });
+  assert.equal(request.url, 'https://api.x.ai/v1/responses');
+  assert.equal(JSON.parse(request.options.body).store, false);
+  assert.equal(result.outfits[0].itemIds[0], 'top');
 });
