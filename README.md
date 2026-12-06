@@ -1,6 +1,6 @@
-# Velora — stage 33
+# Velora — stage 34
 
-Protected routes now verify that the account still exists and use its current database role. Partner and admin permissions are checked from that role, not from a stale token claim. Authorization tests cover valid, invalid and deleted-account sessions. No live Atlas access has been tested.
+The outfit AI service now has a provider configuration and a deterministic local provider that combines owned tops, bottoms and shoes. It is testable without credentials or a network connection. The remote provider and API endpoint are later steps; no live AI request has been made.
 
 ## Run frontend
 
