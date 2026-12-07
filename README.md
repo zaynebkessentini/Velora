@@ -1,6 +1,6 @@
-# Velora — stage 35
+# Velora — stage 36
 
-The xAI provider can request outfit suggestions through the Responses API when `AI_PROVIDER=xai` and a real key are configured locally. A mocked request test checks the payload and response parsing. No live AI request has been made yet.
+All generated looks are checked against the signed-in wardrobe before use. They must contain owned, unique pieces with a top, bottom and shoes; invalid provider output is rejected. No live AI request has been made yet.
 
 ## Run frontend
 

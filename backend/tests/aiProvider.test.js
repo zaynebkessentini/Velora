@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { resolveAIConfig } = require('../Services/aiConfig');
 const { generateOutfits } = require('../Services/outfitAI');
 const xai = require('../Services/xaiOutfitProvider');
+const { validateOutfits } = require('../Services/validateOutfits');
 
 test('local provider combines owned top, bottom and shoes', async () => {
   const result = await generateOutfits({ items: [
@@ -37,4 +38,11 @@ test('remote provider sends owned IDs and parses the response without a live API
   assert.equal(request.url, 'https://api.x.ai/v1/responses');
   assert.equal(JSON.parse(request.options.body).store, false);
   assert.equal(result.outfits[0].itemIds[0], 'top');
+});
+
+test('generated looks must use unique owned items from required categories', () => {
+  const items = [{ id: 'top', category: 'Tops' }, { id: 'bottom', category: 'Bottoms' }, { id: 'shoe', category: 'Shoes' }];
+  assert.deepEqual(validateOutfits({ provider: 'xai', outfits: [{ itemIds: ['top', 'bottom', 'shoe'], reason: 'Wear these' }] }, items).outfits[0].itemIds, ['top', 'bottom', 'shoe']);
+  for (const ids of [['top', 'bottom', 'not-owned'], ['top', 'top', 'shoe'], ['top', 'bottom']])
+    assert.throws(() => validateOutfits({ provider: 'xai', outfits: [{ itemIds: ids }] }, items));
 });
