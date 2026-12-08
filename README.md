@@ -1,6 +1,6 @@
-# Velora — stage 36
+# Velora — stage 37
 
-All generated looks are checked against the signed-in wardrobe before use. They must contain owned, unique pieces with a top, bottom and shoes; invalid provider output is rejected. No live AI request has been made yet.
+If the remote AI request fails or returns an invalid look, the service returns local wardrobe combinations with a clear fallback notice. Provider errors and credentials are not shown to users. No live AI request has been made yet.
 
 ## Run frontend
 

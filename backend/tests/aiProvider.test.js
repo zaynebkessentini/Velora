@@ -46,3 +46,17 @@ test('generated looks must use unique owned items from required categories', () 
   for (const ids of [['top', 'bottom', 'not-owned'], ['top', 'top', 'shoe'], ['top', 'bottom']])
     assert.throws(() => validateOutfits({ provider: 'xai', outfits: [{ itemIds: ids }] }, items));
 });
+
+test('remote failures fall back to local combinations without exposing provider details', async () => {
+  const original = xai.generate;
+  xai.generate = async () => { throw new Error('secret provider detail'); };
+  try {
+    const result = await generateOutfits({ items: [
+      { id: 'top', category: 'Tops' }, { id: 'bottom', category: 'Bottoms' }, { id: 'shoe', category: 'Shoes' }
+    ] }, { AI_PROVIDER: 'xai', XAI_API_KEY: 'test-key' });
+    assert.equal(result.provider, 'local');
+    assert.equal(result.fallback, true);
+    assert.equal(result.outfits.length, 1);
+    assert.doesNotMatch(result.notice, /secret/);
+  } finally { xai.generate = original; }
+});
