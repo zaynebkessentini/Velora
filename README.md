@@ -1,6 +1,6 @@
-# Velora — stage 37
+# Velora — stage 38
 
-If the remote AI request fails or returns an invalid look, the service returns local wardrobe combinations with a clear fallback notice. Provider errors and credentials are not shown to users. No live AI request has been made yet.
+Signed-in users can ask the stylist for outfit ideas and save the returned looks. The API reads only that user's wardrobe and the UI displays when local fallback was used. No live xAI request has been verified yet.
 
 ## Run frontend
 

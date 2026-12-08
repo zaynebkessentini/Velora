@@ -18,6 +18,7 @@ import * as wearApi from './services/wearApi.js';
 import * as plannerApi from './services/plannerApi.js';
 import * as gapApi from './services/gapApi.js';
 import * as partnerApi from './services/partnerApi.js';
+import * as aiApi from './services/aiApi.js';
 import { organizeWardrobe } from './services/organizeWardrobe.js';
 const sessionKey = 'velora-session-token';
 const legacyKey = 'velora-starter-items';
@@ -109,6 +110,7 @@ useEffect(()=>{
  return()=>{cancelled=true};
 },[user?.id,user?.role,token]);
 async function reviewProduct(id,status){const {product}=await partnerApi.review(token,id,status);setReviewProducts(old=>old.map(row=>row._id===id?product:row));if(status==='approved')setShopProducts(old=>[product,...old])}
+async function generateStylistLooks(occasion){return aiApi.generateOutfits(token,occasion)}
 async function addItem(item){
  const saved=await wardrobeService.create(token,{...item,id:crypto.randomUUID()});
  setItems(old=>[...old,saved.item]);setWarning('');
@@ -141,7 +143,7 @@ else if(page==='Shop') content=<PartnerShop products={shopProducts} error={shopE
 else if(checkingSession) content=<p role="status">Checking your session…</p>;
 else if(page==='Account') content=<AuthPage user={user} onLogout={handleLogout} onSubmit={handleAuth}/>;
 else if(!user) content=<><p className="notice">Sign in to open your wardrobe.</p><AuthPage user={null} onLogout={handleLogout} onSubmit={handleAuth}/></>;
-else if(page==='Outfits') content=<OutfitStudio items={items} saved={savedOutfits} wearEntries={wearEntries} plans={plans} onSave={saveOutfit} onMarkWorn={markWorn} onPlan={planOutfit} onRemovePlan={removePlan}/>;
+else if(page==='Outfits') content=<OutfitStudio items={items} saved={savedOutfits} wearEntries={wearEntries} plans={plans} onSave={saveOutfit} onMarkWorn={markWorn} onPlan={planOutfit} onRemovePlan={removePlan} onGenerate={generateStylistLooks}/>;
 else if(page==='Insights') content=<WardrobeInsights items={items} outfits={savedOutfits} wears={wearEntries}/>;
 else if(page==='Shopping') content=<ShoppingGaps gaps={gaps} onAdd={addGap} onRemove={removeGap}/>;
 else if(page==='Partner') content=user.role==='partner'?<PartnerProducts products={partnerProducts} onSubmit={submitProduct}/>:<p role="alert">Partner access required.</p>;

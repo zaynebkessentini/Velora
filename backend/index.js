@@ -11,6 +11,7 @@ app.use('/api/wear', require('./Routes/wearRoutes'));
 app.use('/api/plans', require('./Routes/plannerRoutes'));
 app.use('/api/gaps', require('./Routes/gapRoutes'));
 app.use('/api/partner/products', require('./Routes/partnerRoutes'));
+app.use('/api/ai', require('./Routes/aiRoutes'));
 app.get('/api/health',(_req,res)=>res.status(require('mongoose').connection.readyState===1?200:503).json({status:require('mongoose').connection.readyState===1?'ok':'database unavailable'}));
 app.use((_req,res)=>res.status(404).json({message:'Route not found'}));
 const connectDB=require('./Configuration/connectDB');
