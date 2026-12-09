@@ -1,6 +1,6 @@
-# Velora — stage 38
+# Velora — stage 39
 
-Signed-in users can ask the stylist for outfit ideas and save the returned looks. The API reads only that user's wardrobe and the UI displays when local fallback was used. No live xAI request has been verified yet.
+The wardrobe analysis checks owned categories and highlights missing essentials or thin options. It is account-scoped and deterministic; it does not pretend that an external AI provider was called.
 
 ## Run frontend
 

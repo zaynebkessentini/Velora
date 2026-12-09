@@ -1,5 +1,6 @@
 const WardrobeItem = require('../Models/WardrobeItem');
 const { generateOutfits } = require('../Services/outfitAI');
+const { analyzeWardrobe } = require('../Services/wardrobeGaps');
 
 exports.outfits = async (req, res, next) => {
   try {
@@ -9,5 +10,12 @@ exports.outfits = async (req, res, next) => {
     const items = rows.map(row => row.data);
     const result = await generateOutfits({ items, occasion });
     res.json(result);
+  } catch (error) { next(error); }
+};
+
+exports.gaps = async (req, res, next) => {
+  try {
+    const rows = await WardrobeItem.find({ owner: req.auth.id }).limit(100);
+    res.json(analyzeWardrobe(rows.map(row => row.data)));
   } catch (error) { next(error); }
 };
