@@ -1,6 +1,6 @@
-# Velora — stage 39
+# Velora — stage 40
 
-The wardrobe analysis checks owned categories and highlights missing essentials or thin options. It is account-scoped and deterministic; it does not pretend that an external AI provider was called.
+Remote stylist requests have a per-account UTC daily limit (default 10). A limit reached uses local suggestions and does not send another remote request. Local mode does not consume quota. Wardrobe-gap analysis remains deterministic and account-scoped.
 
 ## Run frontend
 

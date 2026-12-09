@@ -4,6 +4,7 @@ const { resolveAIConfig } = require('../Services/aiConfig');
 const { generateOutfits } = require('../Services/outfitAI');
 const xai = require('../Services/xaiOutfitProvider');
 const { validateOutfits } = require('../Services/validateOutfits');
+const { dailyLimit } = require('../Services/aiUsage');
 
 test('local provider combines owned top, bottom and shoes', async () => {
   const result = await generateOutfits({ items: [
@@ -59,4 +60,18 @@ test('remote failures fall back to local combinations without exposing provider 
     assert.equal(result.outfits.length, 1);
     assert.doesNotMatch(result.notice, /secret/);
   } finally { xai.generate = original; }
+});
+
+test('daily remote quota falls back locally without calling the provider', async () => {
+  const items = [{ id: 'top', category: 'Tops' }, { id: 'bottom', category: 'Bottoms' }, { id: 'shoe', category: 'Shoes' }];
+  const original = xai.generate;
+  xai.generate = async () => { throw new Error('remote should not be called'); };
+  try {
+    const result = await generateOutfits({ items }, { AI_PROVIDER: 'xai', XAI_API_KEY: 'test-key' }, async () => ({ allowed: false }));
+    assert.equal(result.provider, 'local');
+    assert.match(result.notice, /limit/);
+    assert.equal(result.outfits.length, 1);
+  } finally { xai.generate = original; }
+  assert.equal(dailyLimit({ AI_DAILY_LIMIT: '5' }), 5);
+  assert.throws(() => dailyLimit({ AI_DAILY_LIMIT: '0' }));
 });
