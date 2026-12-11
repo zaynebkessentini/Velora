@@ -1,6 +1,6 @@
-# Velora — stage 40
+# Velora — stage 41
 
-Remote stylist requests have a per-account UTC daily limit (default 10). A limit reached uses local suggestions and does not send another remote request. Local mode does not consume quota. Wardrobe-gap analysis remains deterministic and account-scoped.
+The API now limits bursts per client address and returns consistent JSON errors, including malformed or oversized bodies. Remote stylist requests retain a per-account UTC daily quota and fall back locally at the limit. The traffic limiter is process-local, so multi-instance deployment needs a shared store.
 
 ## Run frontend
 
