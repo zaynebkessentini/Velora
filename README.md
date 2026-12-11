@@ -1,6 +1,6 @@
-# Velora — stage 41
+# Velora — stage 42
 
-The API now limits bursts per client address and returns consistent JSON errors, including malformed or oversized bodies. Remote stylist requests retain a per-account UTC daily quota and fall back locally at the limit. The traffic limiter is process-local, so multi-instance deployment needs a shared store.
+Data-load failures now appear on every page with a dismiss action. The wardrobe distinguishes an empty account from filters with no matches and announces loading and empty states. The API returns consistent JSON errors and limits bursts per client address.
 
 ## Run frontend
 
