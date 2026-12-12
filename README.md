@@ -1,6 +1,6 @@
-# Velora — stage 42
+# Velora — stage 43
 
-Data-load failures now appear on every page with a dismiss action. The wardrobe distinguishes an empty account from filters with no matches and announces loading and empty states. The API returns consistent JSON errors and limits bursts per client address.
+The navigation wraps on narrow screens, keeps touch targets usable, and includes a keyboard skip link and visible focus indicator. Data-load failures appear across pages; the wardrobe distinguishes an empty account from filters with no matches.
 
 ## Run frontend
 
