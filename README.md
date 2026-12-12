@@ -1,6 +1,6 @@
-# Velora — stage 43
+# Velora — stage 44
 
-The navigation wraps on narrow screens, keeps touch targets usable, and includes a keyboard skip link and visible focus indicator. Data-load failures appear across pages; the wardrobe distinguishes an empty account from filters with no matches.
+The frontend includes app metadata, an icon and a network-first service worker for static pages. Account and wardrobe data still require the backend; the offline shell does not promise offline data access. Navigation supports narrow screens and keyboard use.
 
 ## Run frontend
 
