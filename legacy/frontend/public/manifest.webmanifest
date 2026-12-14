@@ -1,0 +1,11 @@
+{
+  "name": "Velora Wardrobe",
+  "short_name": "Velora",
+  "description": "Organize your wardrobe and plan outfits.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f2eb",
+  "theme_color": "#263b2d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

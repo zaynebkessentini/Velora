@@ -1,12 +1,1 @@
-const router = require('express').Router();
-const isAuth = require('../Middleware/isAuth');
-const requireRole = require('../Middleware/requireRole');
-const partner = require('../Controllers/partnerController');
-
-router.get('/mine', isAuth, requireRole('partner'), partner.mine);
-router.post('/', isAuth, requireRole('partner'), partner.submit);
-router.get('/shop', partner.shop);
-router.get('/admin', isAuth, requireRole('admin'), partner.adminList);
-router.patch('/admin/:id', isAuth, requireRole('admin'), partner.review);
-
-module.exports = router;
+const r=require('express').Router(),auth=require('../Middleware/isAuth'),roles=require('../Middleware/roles'),c=require('../Controllers/partnerController');r.get('/mine',auth,roles('partner'),c.mine);r.post('/',auth,roles('partner'),c.submit);r.get('/shop',c.shop);r.get('/admin',auth,roles('admin'),c.adminList);r.patch('/admin/:id',auth,roles('admin'),c.review);module.exports=r;

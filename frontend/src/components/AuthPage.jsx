@@ -1,39 +1,8 @@
-import React, {useState} from 'react';
-
-export default function AuthPage({onSubmit, user, onLogout}) {
-  const [mode, setMode] = useState('login');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [accountType, setAccountType] = useState('user');
-  const [brand, setBrand] = useState('');
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  if (user) return <section className="account"><h1>Your account</h1><p>Signed in as {user.name} ({user.email}).</p><button onClick={onLogout}>Sign out</button></section>;
-
-  async function submit(event) {
-    event.preventDefault();
-    setMessage('');
-    if (mode === 'signup' && name.trim().length < 2) return setMessage('Enter your name.');
-    if (password.length < 8) return setMessage('Password must be at least 8 characters.');
-    setBusy(true);
-    try { await onSubmit(mode, {name: name.trim(), email: email.trim(), password, accountType, brand: brand.trim()}); setPassword(''); }
-    catch (error) { setMessage(error.message || 'Account request failed.'); }
-    finally { setBusy(false); }
-  }
-
-  return <section className="account"><h1>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-    <p>Keep your wardrobe close, wherever you go.</p>
-    <form onSubmit={submit}>
-      {mode === 'signup' && <label>Name<input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>}
-      {mode === 'signup' && <label>Account type<select value={accountType} onChange={e => setAccountType(e.target.value)}><option value="user">Personal wardrobe</option><option value="partner">Brand partner</option></select></label>}
-      {mode === 'signup' && accountType === 'partner' && <label>Brand name<input required maxLength={100} value={brand} onChange={e => setBrand(e.target.value)}/></label>}
-      <label>Email<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
-      <label>Password<input required type="password" minLength={8} maxLength={128} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} /></label>
-      <button disabled={busy} type="submit">{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
-    </form>
-    {message && <p role="alert">{message}</p>}
-    <button className="link-button" onClick={() => {setMode(mode === 'login' ? 'signup' : 'login'); setMessage('');}}>{mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>
-  </section>;
+import React,{useState} from 'react';
+export default function AuthPage({mode,setMode,onAuth,onBack}){
+ const [name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[accountType,setAccountType]=useState('user'),[brand,setBrand]=useState(''),[gender,setGender]=useState('male'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(e){e.preventDefault();setError('');setBusy(true);try{const result=await onAuth({mode,name,email,password,accountType,brand,gender});if(result!==true)setError(result||'Please check your details.')}finally{setBusy(false)}}
+ return <section className="auth-page"><div className="auth-aside"><p className="eyebrow">Velora / MEMBERSHIP</p><h1>Your style.<br/><i>Your space.</i></h1><p>A wardrobe that knows what you own, and a platform where independent labels can introduce what comes next.</p><button className="text-link" onClick={onBack}>← BACK TO DISCOVER</button></div><form className="auth-card" onSubmit={submit}><p className="eyebrow">{mode==='signup'?'CREATE YOUR ACCOUNT':'WELCOME BACK'}</p><h2>{mode==='signup'?'Join the edit.':'Sign in.'}</h2><p className="muted">{mode==='signup'?'Choose how you want to use Velora.':'Access your wardrobe or partner studio.'}</p>
+ {mode==='signup'&&<><label className="auth-label">ACCOUNT TYPE<div className="account-type"><button type="button" className={accountType==='user'?'type-choice type-active':'type-choice'} onClick={()=>setAccountType('user')}><b>PERSONAL</b><span>Build my wardrobe</span></button><button type="button" className={accountType==='partner'?'type-choice type-active':'type-choice'} onClick={()=>setAccountType('partner')}><b>BRAND PARTNER</b><span>Submit collections</span></button></div></label><label className="auth-label">{accountType==='partner'?'CONTACT NAME':'YOUR NAME'}<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>{accountType==='user'&&<label className="auth-label">WARDROBE<select value={gender} onChange={e=>setGender(e.target.value)}><option value="male">Menswear</option><option value="female">Womenswear</option></select></label>}{accountType==='partner'&&<label className="auth-label">BRAND / LABEL NAME<input required value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Your brand name"/></label>}</>}
+ <label className="auth-label">EMAIL ADDRESS<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label className="auth-label">PASSWORD<input required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>{error&&<p className="auth-error">{error}</p>}<button className="dark-button auth-submit" type="submit" disabled={busy}>{busy?'PLEASE WAIT…':mode==='signup'?'CREATE ACCOUNT':'SIGN IN'} <span>↗</span></button><p className="auth-switch">{mode==='signup'?'Already have an account?':'New to Velora?'} <button type="button" onClick={()=>setMode(mode==='signup'?'login':'signup')}>{mode==='signup'?'Sign in':'Create an account'}</button></p><small className="demo-note">Secure account authentication and cloud data are handled by the Velora backend.</small></form></section>
 }

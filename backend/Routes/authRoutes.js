@@ -1,9 +1,1 @@
-const router = require('express').Router();
-const auth = require('../Controllers/authController');
-const isAuth = require('../Middleware/isAuth');
-
-router.post('/signup', auth.signup);
-router.post('/login', auth.login);
-router.get('/me', isAuth, auth.me);
-
-module.exports = router;
+const r=require('express').Router(),c=require('../Controllers/authController'),auth=require('../Middleware/isAuth');r.post('/signup',c.signup);r.post('/login',c.login);r.get('/me',auth,c.me);module.exports=r;

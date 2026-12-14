@@ -1,11 +1,2 @@
-function errorHandler(error, _req, res, next) {
-  if (res.headersSent) return next(error);
-  if (error.type === 'entity.too.large') return res.status(413).json({ message: 'Request body is too large.' });
-  if (error instanceof SyntaxError && error.status === 400 && 'body' in error)
-    return res.status(400).json({ message: 'Request body must be valid JSON.' });
-  const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500 ? error.status : 500;
-  if (status >= 500) console.error('Request failed:', error.message);
-  return res.status(status).json({ message: status >= 500 ? 'An unexpected server error occurred.' : error.message });
-}
-
-module.exports = { errorHandler };
+exports.notFound=(req,res)=>res.status(404).json({message:`Route ${req.method} ${req.originalUrl} not found`});
+exports.errorHandler=(err,req,res,next)=>{if(res.headersSent)return next(err);if(err.name==='ValidationError')return res.status(400).json({message:'Validation failed',details:Object.values(err.errors||{}).map(x=>x.message)});if(err.code===11000)return res.status(409).json({message:'A record with this value already exists'});if(err.name==='CastError')return res.status(400).json({message:'Invalid resource identifier'});console.error(err);res.status(err.status||500).json({message:process.env.NODE_ENV==='production'?'An unexpected server error occurred':(err.message||'Server error')})};

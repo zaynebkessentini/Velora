@@ -1,0 +1,2 @@
+import React from 'react';
+export default function TopBar({page,onNavigate,user}){const pages=['Discover','Wardrobe','Outfits','Insights','Shopping','Shop',...(user?.role==='partner'?['Partner']:[]),...(user?.role==='admin'?['Review']:[]),'Account'];return <><a className="skip-link" href="#main-content">Skip to content</a><header><strong>Velora</strong><nav aria-label="Main navigation">{pages.map(name=><button type="button" key={name} aria-current={page===name?'page':undefined} onClick={()=>onNavigate(name)}>{name}</button>)}</nav></header></>}

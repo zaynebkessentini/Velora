@@ -1,8 +1,1 @@
-const router = require('express').Router();
-const isAuth = require('../Middleware/isAuth');
-const ai = require('../Controllers/aiController');
-
-router.post('/outfits', isAuth, ai.outfits);
-router.get('/gaps', isAuth, ai.gaps);
-
-module.exports = router;
+const r=require('express').Router(),auth=require('../Middleware/isAuth'),c=require('../Controllers/aiController');r.get('/status',c.status);r.post('/generate',auth,c.generate);r.post('/gaps',auth,c.gaps);module.exports=r;

@@ -1,0 +1,1 @@
+const r=require('express').Router(),auth=require('../Middleware/isAuth'),c=require('../Controllers/dataController');r.get('/:kind',auth,c.validateKind,c.get);r.put('/:kind',auth,c.validateKind,c.put);module.exports=r;

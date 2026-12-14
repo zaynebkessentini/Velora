@@ -1,11 +1,17 @@
 {
-  "name": "Velora Wardrobe",
+  "name": "Velora \u2014 The considered wardrobe",
   "short_name": "Velora",
-  "description": "Organize your wardrobe and plan outfits.",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f2eb",
-  "theme_color": "#263b2d",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#f9efe6",
+  "theme_color": "#f9efe6",
+  "description": "Your personal wardrobe and outfit planner.",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

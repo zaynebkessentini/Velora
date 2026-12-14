@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Velora">
-  <rect width="512" height="512" rx="108" fill="#263b2d"/>
+  <rect width="512" height="512" rx="108" fill="#302620"/>
   <path d="M116 138h75l65 212 65-212h75L297 386h-82z" fill="#f5f2eb"/>
   <circle cx="378" cy="380" r="20" fill="#c58b6d"/>
 </svg>
