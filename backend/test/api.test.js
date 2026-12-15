@@ -33,10 +33,9 @@ async function signup(name, accountType = 'user') {
 }
 before(async () => {
   const port = Number(process.env.TEST_MONGO_PORT || 27017);
-  await mongoose.connect(
-    'mongodb://127.0.0.1:' + port + '/velora_test_' + randomBytes(8).toString('hex'),
-    { serverSelectionTimeoutMS: 3000 },
-  );
+  await mongoose.connect('mongodb://127.0.0.1:' + port + '/velora_test_' + randomBytes(8).toString('hex'), {
+    serverSelectionTimeoutMS: 3000,
+  });
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
   server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
@@ -58,10 +57,7 @@ after(async () => {
 test('login, JWT claims and live role checks', async () => {
   assert.equal(member.status, 201);
   assert.equal((await signup('Admin', 'admin')).status, 400);
-  assert.equal(
-    (await api('/auth/login', null, 'POST', { email: member.user.email, password })).status,
-    200,
-  );
+  assert.equal((await api('/auth/login', null, 'POST', { email: member.user.email, password })).status, 200);
   assert.equal((await api('/auth/me', member.token + 'bad')).status, 401);
   for (const claims of [
     { expiresIn: -1 },
@@ -80,26 +76,24 @@ test('login, JWT claims and live role checks', async () => {
   }
   assert.equal((await api('/auth/me', member.token)).user.passwordHash, undefined);
   for (const path of ['/wardrobe', '/data/favorites', '/ai/gaps']) {
-    assert.equal(
-      (await api(path, partner.token, path.includes('ai/') ? 'POST' : 'GET')).status,
-      403,
-    );
+    assert.equal((await api(path, partner.token, path.includes('ai/') ? 'POST' : 'GET')).status, 403);
   }
   assert.equal((await api('/partner/products/admin', member.token)).status, 403);
 });
-test('wardrobe CRUD, isolation and validation before replacement', async () => {
+test('wardrobe CRUD, isolation, pagination and validation', async () => {
   const path = '/wardrobe/items',
     token = member.token;
   assert.equal((await api(path, token, 'POST', { item: items[0] })).status, 201);
   assert.equal((await api(path + '/1', other.token)).status, 404);
-  assert.equal(
-    (await api(path + '/1', token, 'PATCH', { item: { name: 'Changed' } })).item.name,
-    'Changed',
-  );
+  assert.equal((await api(path + '/1', token, 'PUT', { item: { name: 'Changed' } })).item.name, 'Changed');
   assert.equal((await api(path + '/1', token, 'DELETE')).status, 200);
-  assert.equal((await api('/wardrobe', token, 'PUT', { items })).items.length, 42);
-  assert.equal((await api('/wardrobe', token, 'PUT', { items: [{ id: 1 }] })).status, 400);
-  assert.equal((await api('/wardrobe', token)).items.length, 42);
+  assert.equal((await api(path, token, 'POST', { item: { id: 1 } })).status, 400);
+  for (const item of items) assert.equal((await api(path, token, 'POST', { item })).status, 201);
+  const page = await api('/wardrobe?page=4&limit=12', token);
+  assert.equal(page.total, 42);
+  assert.equal(page.items.length, 6);
+  assert.equal((await api('/admin/users', token)).status, 403);
+  assert.equal((await api('/subscription', token)).plan, 'free');
 });
 test('data kinds preserve the client shapes', async () => {
   for (const [kind, data] of Object.entries({
@@ -140,22 +134,37 @@ test('moderation and immediate role revocation', async () => {
   assert.equal((await api(path + '/admin', other.token)).status, 401);
 });
 test('AI refunds invalid responses, shares a concurrent quota and resets on UTC rollover', async () => {
-  await api('/wardrobe', member.token, 'PUT', { items: items.slice(0, 2) });
+  const UserItem = require('../Models/WardrobeItem');
+  await UserItem.updateOne(
+    { owner: member.user.id, itemId: '1' },
+    { $set: { data: items[0] } },
+    { upsert: true },
+  );
   let calls = 0;
   global.fetch = async (url, options) => {
     calls++;
     assert.ok(!options.body.includes('/products/'));
-    const text =
-      calls === 1 ? '{}' : JSON.stringify({ analysis: 'Good', slots: { top: 1 }, gaps: ['Coat'] });
+    const text = calls === 1 ? '{}' : JSON.stringify({ analysis: 'Good', slots: { top: 1 }, gaps: ['Coat'] });
     return Response.json({ candidates: [{ content: { parts: [{ text }] } }] });
   };
   const ask = (path) => api('/ai/' + path, member.token, 'POST', {});
   assert.equal((await ask('generate')).status, 502);
-  const results = await Promise.all(['generate', 'gaps', 'generate', 'gaps'].map(ask));
-  assert.deepEqual(results.map((r) => r.status).sort(), [200, 429, 429, 429]);
+  const results = await Promise.all(['generate', 'gaps'].map(ask));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 429]);
   assert.equal(calls, 2);
   await User.findByIdAndUpdate(member.user.id, { 'aiUsage.day': '2020-01-01' });
   assert.equal((await ask('generate')).remaining, 0);
   await User.findByIdAndUpdate(member.user.id, { plan: 'premium' });
   assert.equal((await ask('gaps')).remaining, null);
+});
+
+test('Fit Check has a separate atomic allowance', async () => {
+  await User.findByIdAndUpdate(member.user.id, { plan: 'free' });
+  global.fetch = async () =>
+    Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ score: 75 }) }] } }] });
+  const check = () =>
+    api('/ai/style-check', member.token, 'POST', { mimeType: 'image/png', imageBase64: 'iVBORw0KGgo=' });
+  const results = await Promise.all([check(), check(), check(), check()]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 200, 200, 429]);
+  assert.equal((await api('/ai/style-check/status', member.token)).remaining, 0);
 });

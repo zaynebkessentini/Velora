@@ -1,6 +1,6 @@
 {
-  "name": "Velora \u2014 The considered wardrobe",
-  "short_name": "Velora",
+  "name": "VELORA \u2014 The considered wardrobe",
+  "short_name": "VELORA",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f9efe6",
@@ -8,7 +8,7 @@
   "description": "Your personal wardrobe and outfit planner.",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/velora-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

@@ -1,6 +1,51 @@
-import React,{useState} from 'react';
-export default function AddWardrobeItem({onAdd}){
- const [name,setName]=useState(''),[category,setCategory]=useState('Tops'),[color,setColor]=useState(''),[image,setImage]=useState(''),[open,setOpen]=useState(false),[error,setError]=useState('');
- function submit(e){e.preventDefault();if(!image){setError('Please upload a photo of the item.');return;}onAdd({id:crypto.randomUUID?crypto.randomUUID():`custom-${Date.now()}`,name,category,color:color.toLowerCase(),image,season:['All season'],formality:3,style:['classic','minimal'],owner:'account',created_at:new Date().toISOString(),updated_at:new Date().toISOString()});setName('');setColor('');setImage('');setError('');setOpen(false);}
- return <div className="add-wardrobe"><button className="text-link" onClick={()=>setOpen(v=>!v)}>{open?'− CLOSE':'＋ ADD A PIECE TO YOUR WARDROBE'}</button>{open&&<form className="add-wardrobe-form" onSubmit={submit}><label className="auth-label">ITEM NAME<input required value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. White linen shirt"/></label><div className="add-fields"><label className="auth-label">CATEGORY<select value={category} onChange={e=>setCategory(e.target.value)}>{['Tops','Bottoms','Knitwear','Outerwear','Shoes','Accessories'].map(x=><option key={x}>{x}</option>)}</select></label><label className="auth-label">MAIN COLOUR<input value={color} onChange={e=>setColor(e.target.value)} placeholder="e.g. navy"/></label></div><label className="auth-label">PHOTO<input type="file" accept="image/*" required onChange={e=>{const f=e.target.files?.[0];if(f){if(!f.type.startsWith('image/')){setError('Choose an image file.');return;}if(f.size>8*1024*1024){setError('Image must be smaller than 8 MB.');return;}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,1200/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);setImage(c.toDataURL('image/jpeg',.82));};img.src=r.result;};r.readAsDataURL(f)}}}/></label>{image&&<img className="upload-preview" src={image} alt="Your garment preview"/>}{error&&<p className="auth-error">{error}</p>}<button className="dark-button" type="submit">ADD TO MY WARDROBE ↗</button></form>}</div>
+import { useState } from 'react';
+import Form from 'react-bootstrap/Form';
+import Button from 'react-bootstrap/Button';
+import GarmentFields from './GarmentFields.jsx';
+
+const emptyForm = { name: '', category: 'Tops', color: '', season: [], image: '' };
+
+function AddWardrobeItem({ onAdd, saving, initialOpen = false }) {
+  const [form, setForm] = useState(emptyForm);
+  const [open, setOpen] = useState(initialOpen);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.image) return setError('Please upload a photo of the item.');
+    const saved = await onAdd({
+      ...form,
+      id: crypto.randomUUID ? crypto.randomUUID() : `custom-${Date.now()}`,
+      color: form.color.toLowerCase(),
+      formality: 3,
+      style: ['classic', 'minimal'],
+      owner: 'account',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+    // Keep the typed values if saving failed.
+    if (saved) {
+      setForm(emptyForm);
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="add-wardrobe">
+      <button className="text-link" onClick={() => setOpen((v) => !v)}>
+        {open ? '− CLOSE' : '＋ ADD A PIECE TO YOUR WARDROBE'}
+      </button>
+      {open && (
+        <Form className="add-wardrobe-form" onSubmit={handleSubmit}>
+          <GarmentFields form={form} setForm={setForm} setError={setError} photoRequired />
+          {error && <p className="auth-error">{error}</p>}
+          <Button bsPrefix="dark-button" type="submit" disabled={saving}>
+            {saving ? 'SAVING…' : 'ADD TO MY WARDROBE ↗'}
+          </Button>
+        </Form>
+      )}
+    </div>
+  );
 }
+
+export default AddWardrobeItem;

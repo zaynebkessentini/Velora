@@ -19,13 +19,42 @@ const slotRules = [
   ['Accessory', ['Accessories']],
 ];
 const today = () => new Date().toISOString().slice(0, 10);
-export default function WardrobeTools({ account, items, setItems, onRemove, favs, setFavs }) {
+function garmentWeatherScore(item, season) {
+  const explicit = (item.season || []).map((x) => String(x).toLowerCase());
+  const base =
+    {
+      Outerwear: { Spring: 1, Summer: -2, Autumn: 2, Winter: 2 },
+      Knitwear: { Spring: 0, Summer: -2, Autumn: 1, Winter: 2 },
+      Tops: { Spring: 1, Summer: 2, Autumn: 1, Winter: -1 },
+      Bottoms: { Spring: 1, Summer: 1, Autumn: 1, Winter: 0 },
+      Shoes: { Spring: 1, Summer: 1, Autumn: 1, Winter: 0 },
+      Accessories: { Spring: 1, Summer: 1, Autumn: 1, Winter: 1 },
+    }[item.category]?.[season] ?? 0;
+  if (
+    explicit.length &&
+    !explicit.includes('all season') &&
+    !explicit.includes('all-season') &&
+    !explicit.includes(season.toLowerCase())
+  )
+    return -2;
+  return base;
+}
+export default function WardrobeTools({
+  account,
+  items,
+  onEdit,
+  onRemove,
+  onRestore,
+  onImport,
+  onFavouriteCount,
+}) {
   const [tab, setTab] = useState('Explore'),
     [query, setQuery] = useState(''),
     [category, setCategory] = useState('All'),
     [colour, setColour] = useState('All'),
     [season, setSeason] = useState('All'),
-    [onlyFav, setOnlyFav] = useState(false);
+    [onlyFav, setOnlyFav] = useState(false),
+    [favs, setFavs] = useState(() => JSON.parse(localStorage.getItem(`velora_favs_${account.id}`) || '[]'));
   const [wear, setWear] = useState(() => wardrobeService.getWearLog(account.id)),
     [outfits, setOutfits] = useState(() => wardrobeService.getOutfits(account.id)),
     [planner, setPlanner] = useState(() => wardrobeService.getPlanner(account.id)),
@@ -54,21 +83,25 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
     let live = true;
     (async () => {
       try {
-        const data = await dataApi.tools();
+        const [w, o, p, wi, f] = await Promise.all(
+          ['wearlog', 'outfits', 'planner', 'wishlist', 'favorites'].map((k) => dataApi.get(k)),
+        );
         if (!live) return;
         loaded.current = {
-          wearlog: data.wearlog ?? wear,
-          outfits: data.outfits ?? outfits,
-          planner: data.planner ?? planner,
-          wishlist: data.wishlist ?? wishlist,
+          wearlog: w.data ?? wear,
+          outfits: o.data ?? outfits,
+          planner: p.data ?? planner,
+          wishlist: wi.data ?? wishlist,
+          favorites: f.data ?? favs,
         };
-        if (data.wearlog) setWear(data.wearlog);
-        if (data.outfits) setOutfits(data.outfits);
-        if (data.planner) setPlanner(data.planner);
-        if (data.wishlist) setWishlist(data.wishlist);
         setCloudReady(true);
+        if (w.data) setWear(w.data);
+        if (o.data) setOutfits(o.data);
+        if (p.data) setPlanner(p.data);
+        if (wi.data) setWishlist(wi.data);
+        if (Array.isArray(f.data)) setFavs(f.data);
       } catch (e) {
-        if (live) setNotice(`Cloud tools could not load: ${e.message}`);
+        setNotice(`Cloud tools could not load: ${e.message}`);
       }
     })();
     return () => {
@@ -103,6 +136,16 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
       dataApi.save('wishlist', wishlist).catch((e) => setNotice(e.message));
     }
   }, [wishlist, account.id, cloudReady]);
+  useEffect(() => {
+    if (cloudReady && loaded.current.favorites !== favs) {
+      loaded.current.favorites = favs;
+      localStorage.setItem(`velora_favs_${account.id}`, JSON.stringify(favs));
+      dataApi.save('favorites', favs).catch((e) => setNotice(e.message));
+    }
+  }, [favs, account.id, cloudReady]);
+  useEffect(() => {
+    onFavouriteCount(favs.length);
+  }, [favs, onFavouriteCount]);
   useEffect(() => {
     document.documentElement.classList.toggle('velora-dark', dark);
     localStorage.setItem('velora_dark', dark ? '1' : '0');
@@ -151,7 +194,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
     ctx.fillRect(0, 0, 1000, 1200);
     ctx.fillStyle = '#29231f';
     ctx.font = '48px Georgia';
-    ctx.fillText('Velora / THE LOOK', 60, 85);
+    ctx.fillText('VELORA / THE LOOK', 60, 85);
     const cols = pieces.length > 3 ? 2 : pieces.length;
     const gap = 24,
       cellW = (880 - gap * (cols - 1)) / cols,
@@ -270,8 +313,8 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
     reader.onload = () => {
       try {
         const data = JSON.parse(reader.result);
-        if (!Array.isArray(data.items)) throw new Error('This file is not a Velora backup.');
-        setItems(data.items);
+        if (!Array.isArray(data.items)) throw new Error('This file is not a VELORA backup.');
+        onImport(data.items);
         setOutfits(data.outfits || []);
         setWear(data.wear || {});
         setPlanner(data.planner || {});
@@ -286,9 +329,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
   }
   const wornCount = Object.values(wear).reduce((s, x) => s + (x.count || 0), 0),
     never = items.filter(
-      (x) =>
-        !wear[x.id]?.lastWorn ||
-        (Date.now() - new Date(wear[x.id].lastWorn).getTime()) / 86400000 > 60,
+      (x) => !wear[x.id]?.lastWorn || (Date.now() - new Date(wear[x.id].lastWorn).getTime()) / 86400000 > 60,
     );
   const categoryCounts = categories.map((c) => ({
     name: c,
@@ -331,8 +372,8 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
           <div>
             <b>YOUR QUICK START</b>
             <p>
-              1. Add photos of your clothes. 2. Build and save outfits. 3. Log what you wear to
-              unlock wardrobe insights and planning history.
+              1. Add photos of your clothes. 2. Build and save outfits. 3. Log what you wear to unlock
+              wardrobe insights and planning history.
             </p>
           </div>
           <button
@@ -351,7 +392,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
           {lastDeleted && notice.includes('removed') && (
             <button
               onClick={() => {
-                setItems((v) => [lastDeleted, ...v]);
+                onRestore(lastDeleted);
                 setLastDeleted(null);
                 setNotice('Removal undone.');
               }}
@@ -365,11 +406,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
       {tab === 'Explore' && (
         <>
           <div className="wardrobe-filterbar">
-            <input
-              placeholder={tr.search}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+            <input placeholder={tr.search} value={query} onChange={(e) => setQuery(e.target.value)} />
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
               <option value="All">{tr.all}</option>
               {categories.map((x) => (
@@ -389,11 +426,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
               ))}
             </select>
             <label>
-              <input
-                type="checkbox"
-                checked={onlyFav}
-                onChange={(e) => setOnlyFav(e.target.checked)}
-              />{' '}
+              <input type="checkbox" checked={onlyFav} onChange={(e) => setOnlyFav(e.target.checked)} />{' '}
               Favourites
             </label>
           </div>
@@ -408,11 +441,18 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
                   <small>
                     {item.category} · {item.color}
                   </small>
+                  <small className="garment-weather-scores">
+                    WEATHER FIT ·{' '}
+                    {['Spring', 'Summer', 'Autumn', 'Winter']
+                      .map(
+                        (season) =>
+                          `${season.slice(0, 3).toUpperCase()} ${garmentWeatherScore(item, season) > 0 ? '+' : ''}${garmentWeatherScore(item, season)}`,
+                      )
+                      .join(' · ')}
+                  </small>
                   <small>
                     Worn {wear[item.id]?.count || 0} times{' '}
-                    {wear[item.id]?.lastWorn
-                      ? `· last ${wear[item.id].lastWorn}`
-                      : '· never logged'}
+                    {wear[item.id]?.lastWorn ? `· last ${wear[item.id].lastWorn}` : '· never logged'}
                   </small>
                   <div className="tool-item-actions">
                     <button
@@ -425,6 +465,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
                       {favs.includes(item.id) ? '♥ SAVED' : '♡ SAVE'}
                     </button>
                     <button onClick={() => wearItem(item.id)}>LOG WORN</button>
+                    <button onClick={() => onEdit(item)}>EDIT</button>
                     <button
                       onClick={() => {
                         setLastDeleted(item);
@@ -439,9 +480,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
               </article>
             ))}
           </div>
-          {!filtered.length && (
-            <p className="muted">No pieces match those filters. Try clearing a filter.</p>
-          )}
+          {!filtered.length && <p className="muted">No pieces match those filters. Try clearing a filter.</p>}
           <p className="muted">
             {filtered.length} of {items.length} pieces · {never.length} pieces not worn in 60+ days
           </p>
@@ -453,8 +492,8 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
             <p className="eyebrow">MIX & MATCH</p>
             <h3>Build your outfit.</h3>
             <p className="muted">
-              Choose pieces for each slot, or get a quick rule-free shuffle. Save the look to your
-              outfit collection.
+              Choose pieces for each slot, or get a quick rule-free shuffle. Save the look to your outfit
+              collection.
             </p>
             <button className="outline-button" onClick={outfitOfDay}>
               ✳ OUTFIT OF THE DAY
@@ -467,9 +506,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
                   onChange={(e) =>
                     setSelected((v) => ({
                       ...v,
-                      [slot]: e.target.value
-                        ? items.find((x) => String(x.id) === e.target.value)
-                        : null,
+                      [slot]: e.target.value ? items.find((x) => String(x.id) === e.target.value) : null,
                     }))
                   }
                 >
@@ -670,8 +707,8 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
             </div>
           </div>
           <p className="muted">
-            *Estimated total item value divided by recorded wears. Add accurate item prices for a
-            meaningful cost-per-wear figure.
+            *Estimated total item value divided by recorded wears. Add accurate item prices for a meaningful
+            cost-per-wear figure.
           </p>
         </>
       )}
@@ -681,11 +718,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
             <p className="eyebrow">WEATHER-AWARE EDIT</p>
             <h3>Dress for the day.</h3>
             <div className="inline-input">
-              <input
-                value={place}
-                onChange={(e) => setPlace(e.target.value)}
-                placeholder="City e.g. Tunis"
-              />
+              <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="City e.g. Tunis" />
               <button onClick={getWeather} disabled={weatherBusy}>
                 {weatherBusy ? 'LOADING…' : 'GET WEATHER'}
               </button>
@@ -695,9 +728,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
                 <b>
                   {weather.name} · {Math.round(weather.temp)}°C
                 </b>
-                <span>
-                  {weather.rain > 0 ? `Rain: ${weather.rain} mm` : 'No current rain reported'}
-                </span>
+                <span>{weather.rain > 0 ? `Rain: ${weather.rain} mm` : 'No current rain reported'}</span>
                 <p>
                   {items
                     .filter((x) =>
@@ -715,8 +746,8 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
               </div>
             )}
             <p className="muted">
-              Powered by Open-Meteo public forecast data. Weather availability depends on your
-              internet connection.
+              Powered by Open-Meteo public forecast data. Weather availability depends on your internet
+              connection.
             </p>
           </div>
           <div>
@@ -794,9 +825,7 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
             {wishlist.map((w) => (
               <div className="saved-look" key={w.id}>
                 <b>{w.name}</b>
-                <button onClick={() => setWishlist((v) => v.filter((x) => x.id !== w.id))}>
-                  REMOVE
-                </button>
+                <button onClick={() => setWishlist((v) => v.filter((x) => x.id !== w.id))}>REMOVE</button>
               </div>
             ))}
           </div>
@@ -804,8 +833,8 @@ export default function WardrobeTools({ account, items, setItems, onRemove, favs
             <p className="eyebrow">YOUR DATA, YOURS</p>
             <h3>Backup & move.</h3>
             <p className="muted">
-              Export your wardrobe, outfits, wear log, planner and wishlist to a JSON file. Import
-              it on another browser to restore your data.
+              Export your wardrobe, outfits, wear log, planner and wishlist to a JSON file. Import it on
+              another browser to restore your data.
             </p>
             <button className="dark-button" onClick={exportData}>
               EXPORT BACKUP (.JSON)

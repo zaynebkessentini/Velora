@@ -1,8 +1,10 @@
-const router = require('express').Router(),
-  controller = require('../Controllers/authController'),
+const authRoute = require('express').Router(),
+  c = require('../Controllers/authController'),
   auth = require('../Middleware/isAuth');
-router.use(require('express').json({ limit: '16kb' }));
-router.post('/signup', controller.signup);
-router.post('/login', controller.login);
-router.get('/me', auth, controller.me);
-module.exports = router;
+// Route for creating an account.
+authRoute.post('/signup', c.signUp);
+// Route for signing in.
+authRoute.post('/login', c.signIn);
+// Route for reading the signed-in account.
+authRoute.get('/me', auth, c.getMe);
+module.exports = authRoute;

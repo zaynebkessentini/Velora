@@ -26,7 +26,7 @@ module.exports = async function (req, res, next) {
   }
 };
 module.exports.tokenFor = (u) =>
-  jwt.sign({}, process.env.JWT_SECRET, {
+  jwt.sign({accountType:u.accountType}, process.env.JWT_SECRET, {
     ...options,
     subject: String(u._id),
     algorithm: 'HS256',
