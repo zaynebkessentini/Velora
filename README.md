@@ -42,3 +42,24 @@ React, Vite and React Router power the client. [WardrobeTools](frontend/src/comp
 Express checks the signed token and scopes records to the current user. The [Mongoose models](backend/Models) are User, WardrobeItem, UserData and PartnerProduct. Each member has at most one UserData document per kind. For example, PUT /api/data/outfits saves that member’s outfit list.
 
 Run `npm run build` in frontend to create the production bundle. The [previous version](legacy/) and its documentation are preserved separately.
+
+## Deploy the current app
+
+1. Create an Atlas database user limited to read/write on the Velora database. Put its connection string, including the database name, in Render's private MONGODB_URI setting. Allow the Render service's outbound IP ranges in Atlas. Keep credentials out of Git and the browser.
+2. Connect this repository to Render as a Blueprint using [render.yaml](render.yaml). Set FRONTEND_ORIGIN to the exact HTTPS Vercel origin without a trailing slash. Separate multiple trusted origins with commas. The Blueprint generates JWT_SECRET. Keep it stable across restarts. Add GEMINI_API_KEY and/or GROK_API_KEY privately on Render to enable remote styling. Check /api/health after deployment.
+3. Import the same main branch into Vercel with **frontend** as the root directory. Set VITE_API_URL to the public Render HTTPS URL ending in /api and rebuild after changing it. [vercel.json](frontend/vercel.json) routes direct browser visits back to React. Confirm the final site address matches FRONTEND_ORIGIN and redeploy the API if it changed.
+4. Sign up, reload /wardrobe/1 and verify a saved favorite after signing back in. Confirm a personal account cannot open /admin/review. For moderation, an authorized database maintainer can promote a dedicated existing account by setting accountType to admin. Public registration only allows user and partner.
+
+Previously issued tokens expire on upgrade. Sign in again in each tab. The browser keeps the bearer token in session storage. Tokens expire after one hour. Both remote AI actions share AI_DAILY_FREE_LIMIT (default 1 per UTC day). A conditional MongoDB update reserves each use before contacting a provider. Failed calls release the reservation for the same day. Premium users still have the short-term request rate limit.
+
+## CS324 review and tests
+
+Run `npm test` in backend with MongoDB running locally. Set TEST_MONGO_PORT if needed. Tests create and drop a randomly named local test database, use both sample wardrobes and simulate provider responses without API keys.
+
+| Rubric area | Where to look | What to demonstrate |
+| --- | --- | --- |
+| Routing and UX | frontend/src/App.jsx, components/AuthPage.jsx | Open /wardrobe/1 signed out, then signed in. Try /admin/review as a member. Observe loading and validation feedback. |
+| REST and CRUD | backend/Routes/wardrobeRoutes.js, Controllers/wardrobeController.js | POST /api/wardrobe/items then GET, PATCH and DELETE /api/wardrobe/items/:itemId. A different owner gets 404. |
+| Data and performance | backend/Models, validation.js, frontend/src/services/api.js | Compound indexes scope records by owner. One GET /api/data loads four tools. AI queries omit photos. |
+| Authentication and roles | backend/Middleware, Routes/partnerRoutes.js | JWT verification precedes database role checks. Partners submit pending products. Only admins review them. Only approved products appear in the public feed. |
+| Code quality and extra features | backend/test/api.test.js, Services/aiService.js, frontend/src/components/WardrobeTools.jsx | Run the tests. Demonstrate saved outfits, calendar, wear history, trip packing and image export. |

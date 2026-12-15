@@ -1,1 +1,22 @@
-const r=require('express').Router(),auth=require('../Middleware/isAuth'),roles=require('../Middleware/roles'),c=require('../Controllers/partnerController');r.get('/mine',auth,roles('partner'),c.mine);r.post('/',auth,roles('partner'),c.submit);r.get('/shop',c.shop);r.get('/admin',auth,roles('admin'),c.adminList);r.patch('/admin/:id',auth,roles('admin'),c.review);module.exports=r;
+const router = require('express').Router(),
+  auth = require('../Middleware/isAuth'),
+  roles = require('../Middleware/roles'),
+  controller = require('../Controllers/partnerController');
+router.get('/mine', auth, roles('partner'), controller.mine);
+router.post(
+  '/',
+  auth,
+  roles('partner'),
+  require('express').json({ limit: '12mb' }),
+  controller.submit,
+);
+router.get('/shop', controller.shop);
+router.get('/admin', auth, roles('admin'), controller.adminList);
+router.patch(
+  '/admin/:id',
+  auth,
+  roles('admin'),
+  require('express').json({ limit: '4kb' }),
+  controller.review,
+);
+module.exports = router;

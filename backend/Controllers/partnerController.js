@@ -1,6 +1,48 @@
-const PartnerProduct=require('../Models/PartnerProduct');
-exports.mine=async(req,res,next)=>{try{const rows=await PartnerProduct.find({owner:req.auth.id}).sort({createdAt:-1});res.json({products:rows.map(r=>({...r.data,id:String(r._id),status:r.status,ownerId:String(r.owner)}))})}catch(e){next(e)}};
-exports.shop=async(req,res,next)=>{try{const rows=await PartnerProduct.find({status:'approved'}).sort({createdAt:-1});res.json({products:rows.map(r=>({...r.data,id:String(r._id),status:r.status,ownerId:String(r.owner)}))})}catch(e){next(e)}};
-exports.submit=async(req,res,next)=>{try{const data={...req.body};delete data.status;if(typeof data.name!=='string'||data.name.trim().length<2||data.name.trim().length>120)return res.status(400).json({message:'Product name must contain between 2 and 120 characters'});if(typeof data.brand!=='string'||!data.brand.trim()||data.brand.length>100)return res.status(400).json({message:'A valid brand name is required'});if(typeof data.image!=='string'||!data.image.startsWith('data:image/')||data.image.length>11_000_000)return res.status(400).json({message:'A valid product image under 8 MB is required'});if(data.url&&(!/^https?:\/\//i.test(data.url)||data.url.length>2048))return res.status(400).json({message:'Product URL must be a valid HTTP or HTTPS URL'});const row=await PartnerProduct.create({owner:req.auth.id,data,status:'pending'});res.status(201).json({product:{...data,id:String(row._id),status:row.status,ownerId:String(row.owner)}})}catch(e){next(e)}};
-exports.adminList=async(req,res,next)=>{try{const rows=await PartnerProduct.find().sort({createdAt:-1});res.json({products:rows.map(r=>({...r.data,id:String(r._id),status:r.status,ownerId:String(r.owner)}))})}catch(e){next(e)}};
-exports.review=async(req,res,next)=>{try{const {status}=req.body;if(!['approved','rejected'].includes(status))return res.status(400).json({message:'Invalid review status'});const row=await PartnerProduct.findByIdAndUpdate(req.params.id,{status,reviewedAt:new Date()},{new:true});if(!row)return res.status(404).json({message:'Product not found'});res.json({product:{...row.data,id:String(row._id),status:row.status,ownerId:String(row.owner)}})}catch(e){next(e)}};
+const PartnerProduct = require('../Models/PartnerProduct');
+const { product } = require('../validation');
+function present(row) {
+  return { ...row.data, id: String(row._id), status: row.status, ownerId: String(row.owner) };
+}
+const list = (filter) => async (req, res, next) => {
+  try {
+    const rows = await PartnerProduct.find(filter(req))
+      .select('data owner status')
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json({ products: rows.map(present) });
+  } catch (e) {
+    next(e);
+  }
+};
+exports.mine = list((req) => ({ owner: req.auth.id }));
+exports.shop = list(() => ({ status: 'approved' }));
+exports.adminList = list(() => ({}));
+exports.submit = async (req, res, next) => {
+  try {
+    const parsed = product.safeParse({ ...req.body, brand: req.auth.brand || req.auth.name });
+    if (!parsed.success)
+      return res
+        .status(400)
+        .json({ message: 'Check the product details, website and photo (up to 8 MB).' });
+    const row = await PartnerProduct.create({ owner: req.auth.id, data: parsed.data });
+    res.status(201).json({ product: present(row) });
+  } catch (e) {
+    next(e);
+  }
+};
+exports.review = async (req, res, next) => {
+  try {
+    const { status } = req.body || {};
+    if (!['approved', 'rejected'].includes(status))
+      return res.status(400).json({ message: 'Invalid review status' });
+    const row = await PartnerProduct.findByIdAndUpdate(
+      req.params.id,
+      { status, reviewedAt: new Date() },
+      { new: true, runValidators: true },
+    ).lean();
+    if (!row) return res.status(404).json({ message: 'Product not found' });
+    res.json({ product: present(row) });
+  } catch (e) {
+    next(e);
+  }
+};

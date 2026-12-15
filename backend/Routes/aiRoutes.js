@@ -1,1 +1,10 @@
-const r=require('express').Router(),auth=require('../Middleware/isAuth'),c=require('../Controllers/aiController');r.get('/status',c.status);r.post('/generate',auth,c.generate);r.post('/gaps',auth,c.gaps);module.exports=r;
+const roles = require('../Middleware/roles');
+const router = require('express').Router(),
+  auth = require('../Middleware/isAuth'),
+  controller = require('../Controllers/aiController');
+router.get('/status', controller.status);
+router.use(auth, roles('user'));
+router.use(require('express').json({ limit: '16kb' }));
+router.post('/generate', controller.generate);
+router.post('/gaps', controller.gaps);
+module.exports = router;
